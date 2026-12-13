@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PropertyFinder | Find Your Space</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dark:#14251f;--green:#176b50;--light:#f4f7f5;--muted:#718078}
+body{font-family:Arial,sans-serif;background:var(--light);color:var(--dark)}
+nav{height:75px;background:white;display:flex;align-items:center;
+justify-content:space-between;padding:0 7%;border-bottom:1px solid #eee}
+.logo{font-size:23px;font-weight:800;color:var(--green)}
+.logo span{color:#172b24}
+.navlinks{display:flex;align-items:center;gap:25px}
+button{cursor:pointer;border:0;font-weight:600}
+.navlinks button{background:none;color:var(--dark)}
+.primary{background:var(--green);color:white;padding:13px 20px;
+border-radius:9px}
+.hero{background:linear-gradient(110deg,#142d24ed,#142d24a6),
+url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600')
+center/cover;color:white;padding:85px 7% 105px}
+.hero h1{font-size:clamp(35px,5vw,58px);max-width:650px;
+line-height:1.1;margin-bottom:18px}
+.hero p{color:#e2ebe5;font-size:17px;margin-bottom:30px}
+.searchbox{background:white;padding:17px;border-radius:14px;
+display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;
+gap:12px;max-width:1050px;color:var(--dark)}
+.field label{display:block;font-size:12px;color:var(--muted);
+margin:0 0 8px 3px}
+.field input,.field select{width:100%;padding:12px;border:1px solid #e0e7e2;
+border-radius:7px;background:white;min-width:0;color:var(--dark)}
+.searchbox button{align-self:end;height:43px}
+main{padding:55px 7%}
+.sectiontop{display:flex;justify-content:space-between;
+align-items:center;margin-bottom:25px;gap:15px}
+.sectiontop h2{font-size:29px}
+.sectiontop p{color:var(--muted);margin-top:7px}
+.stats{display:flex;gap:30px;margin-bottom:35px;flex-wrap:wrap}
+.stat strong{font-size:22px;color:var(--green)}
+.stat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px}
+.card{background:white;border-radius:14px;overflow:hidden;
+box-shadow:0 4px 18px #172b2410;transition:.2s}
+.card:hover{transform:translateY(-4px)}
+.photo{height:205px;position:relative;background:#ddd}
+.photo img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:13px;left:13px;background:white;
+padding:7px 11px;border-radius:6px;font-size:12px;font-weight:bold}
+.heart{position:absolute;right:13px;top:12px;background:white;
+border-radius:50%;width:35px;height:35px;font-size:19px}
+.heart.active{color:#e34c63}
+.cardbody{padding:18px}
+.cardbody h3{font-size:19px;margin-bottom:8px}
+.location{color:var(--muted);font-size:13px;margin-bottom:15px}
+.price{font-size:22px;font-weight:800;color:var(--green)}
+.price small{font-size:12px;color:var(--muted);font-weight:normal}
+.details{display:flex;justify-content:space-between;
+border-top:1px solid #eee;margin-top:16px;padding-top:14px;
+font-size:12px;color:var(--muted)}
+.view{width:100%;margin-top:16px;padding:11px;
+border:1px solid var(--green);background:white;color:var(--green);
+border-radius:8px}
+.view:hover{background:var(--green);color:white}
+.empty{grid-column:1/-1;background:white;padding:50px;
+text-align:center;border-radius:12px;color:var(--muted)}
+footer{background:#14251f;color:white;text-align:center;
+padding:30px;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#0009;
+z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.dialog{background:white;padding:25px;border-radius:15px;
+width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.dialog h2{margin-bottom:20px}
+.dialog input,.dialog select{width:100%;padding:12px;
+border:1px solid #ddd;border-radius:7px;margin:7px 0 15px}
+.dialog label{font-size:13px;font-weight:bold}
+.dialog button{margin-top:5px}
+.close{float:right;background:#eee;border-radius:6px;
+padding:7px 11px}
+.modalimg{width:100%;height:220px;object-fit:cover;
+border-radius:10px;margin-bottom:15px}
+@media(max-width:850px){
+.searchbox{grid-template-columns:1fr 1fr}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:550px){
+nav{padding:0 5%;height:65px}
+.navlinks{gap:10px}
+.navlinks button:first-child{display:none}
+.hero{padding:65px 5% 75px}
+main{padding:38px 5%}
+.searchbox,.grid{grid-template-columns:1fr}
+.sectiontop{align-items:flex-start;flex-direction:column}
+.photo{height:220px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">⌂ Property<span>Finder</span></div>
+  <div class="navlinks">
+    <button onclick="showAll()">Explore</button>
+    <button onclick="showSaved()">♡ Saved</button>
+    <button class="primary" onclick="openAdd()">+ Add Property</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>Find a place you'll love to call home.</h1>
+  <p>Explore homes, apartments and properties in your favourite city.</p>
+
+  <div class="searchbox">
+    <div class="field">
+      <label>LOCATION</label>
+      <input id="city" placeholder="Enter city, e.g. Bhopal">
+    </div>
+    <div class="field">
+      <label>PROPERTY TYPE</label>
+      <select id="type">
+        <option value="All">All types</option>
+        <option>Apartment</option>
+        <option>House</option>
+        <option>Villa</option>
+        <option>Plot</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>LISTING</label>
+      <select id="purpose">
+        <option value="All">Buy or Rent</option>
+        <option>Buy</option>
+        <option>Rent</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>MAX PRICE (₹)</label>
+      <input id="budget" type="number" placeholder="e.g. 5000000">
+    </div>
+    <button class="primary" onclick="search()">Search</button>
+  </div>
+</section>
+
+<main>
+  <div class="stats">
+    <div class="stat"><strong id="total">6</strong><span>Listed properties</span></div>
+    <div class="stat"><strong>4</strong><span>Property categories</span></div>
+    <div class="stat"><strong>100%</strong><span>Free demo platform</span></div>
+  </div>
+
+  <div class="sectiontop">
+    <div>
+      <h2 id="heading">Featured Properties</h2>
+      <p id="subheading">Explore our handpicked property listings.</p>
+    </div>
+    <button onclick="showAll()" class="view" style="width:auto;margin:0">Show all</button>
+  </div>
+
+  <div class="grid" id="properties"></div>
+</main>
+
+<footer>
+  <div class="logo" style="color:white;margin-bottom:10px">⌂ PropertyFinder</div>
+  Find your space. Make it your home.<br><br>
+  © 2026 PropertyFinder | Student Project Demo
+</footer>
+
+<!-- Add Property Modal -->
+<div class="modal" id="addModal">
+ <div class="dialog">
+  <button class="close" onclick="closeModal('addModal')">✕</button>
+  <h2>Add a Property</h2>
+  <form id="addForm">
+   <label>Property title</label>
+   <input id="newTitle" required placeholder="e.g. Modern Family Home">
+   <label>City / Location</label>
+   <input id="newCity" required placeholder="e.g. Bhopal">
+   <label>Price in ₹</label>
+   <input id="newPrice" type="number" min="1" required placeholder="5000000">
+   <label>Property type</label>
+   <select id="newType">
+    <option>Apartment</option><option>House</option>
+    <option>Villa</option><option>Plot</option>
+   </select>
+   <label>Listing type</label>
+   <select id="newPurpose"><option>Buy</option><option>Rent</option></select>
+   <label>Bedrooms</label>
+   <input id="newBeds" type="number" min="0" value="2">
+   <label>Image URL (optional)</label>
+   <input id="newImage" placeholder="https://example.com/image.jpg">
+   <button class="primary" type="submit" style="width:100%">Publish Property</button>
+  </form>
+ </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal" id="detailModal">
+ <div class="dialog" id="detailContent"></div>
+</div>
+
+<script>
+const images = [
+ "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=700",
+ "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=700",
+ "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=700",
+ "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=700",
+ "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=700",
+ "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=700"
+];
+
+const initial = [
+ {id:1,title:"Luxury Modern Villa",city:"Bhopal",price:8500000,type:"Villa",purpose:"Buy",beds:4,image:images[0]},
+ {id:2,title:"Elegant City Apartment",city:"Indore",price:3500000,type:"Apartment",purpose:"Buy",beds:3,image:images[1]},
+ {id:3,title:"Beautiful Family House",city:"Gwalior",price:18000,type:"House",purpose:"Rent",beds:3,image:images[2]},
+ {id:4,title:"Premium Residential Home",city:"Bhopal",price:6500000,type:"House",purpose:"Buy",beds:3,image:images[3]},
+ {id:5,title:"Modern Apartment",city:"Delhi",price:25000,type:"Apartment",purpose:"Rent",beds:2,image:images[4]},
+ {id:6,title:"Spacious Green Villa",city:"Indore",price:12000000,type:"Villa",purpose:"Buy",beds:5,image:images[5]}
+];
+
+let listings = JSON.parse(localStorage.getItem("pfListings")) || initial;
+let saved = JSON.parse(localStorage.getItem("pfSaved")) || [];
+let current = listings;
+let savedOnly = false;
+
+function money(n){
+ return "₹"+Number(n).toLocaleString("en-IN");
+}
+function persist(){
+ localStorage.setItem("pfListings",JSON.stringify(listings));
+ localStorage.setItem("pfSaved",JSON.stringify(saved));
+}
+function render(data){
+ current=data;
+ document.getElementById("total").textContent=listings.length;
+ const area=document.getElementById("properties");
+ if(!data.length){
+  area.innerHTML='<div class="empty"><h3>No properties found</h3><p>Try changing your search or filters.</p></div>';
+  return;
+ }
+ area.innerHTML=data.map(p=>`
+ <article class="card">
+  <div class="photo">
+   <img src="${safe(p.image)}" alt="Property image"
+    onerror="this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=700'">
+   <span class="tag">${p.purpose}</span>
+   <button class="heart ${saved.includes(p.id)?"active":""}"
+    onclick="toggleSave(${p.id})">${saved.includes(p.id)?"♥":"♡"}</button>
+  </div>
+  <div class="cardbody">
+   <h3>${safe(p.title)}</h3>
+   <div class="location">📍 ${safe(p.city)}, India</div>
+   <div class="price">${money(p.price)}
+    <small>${p.purpose==="Rent"?"/ month":""}</small>
+   </div>
+   <div class="details">
+    <span>🛏 ${p.beds} Bedrooms</span>
+    <span>${safe(p.type)}</span>
+    <span>${p.purpose}</span>
+   </div>
+   <button class="view" onclick="details(${p.id})">View Details →</button>
+  </div>
+ </article>`).join("");
+}
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function search(){
+ savedOnly=false;
+ const city=document.getElementById("city").value.toLowerCase().trim();
+ const type=document.getElementById("type").value;
+ const purpose=document.getElementById("purpose").value;
+ const budget=Number(document.getElementById("budget").value);
+ const result=listings.filter(p=>
+  (!city||p.city.toLowerCase().includes(city)) &&
+  (type==="All"||p.type===type) &&
+  (purpose==="All"||p.purpose===purpose) &&
+  (!budget||p.price<=budget)
+ );
+ document.getElementById("heading").textContent="Search Results";
+ document.getElementById("subheading").textContent=result.length+" matching properties found.";
+ render(result);
+}
+function showAll(){
+ savedOnly=false;
+ document.getElementById("heading").textContent="Featured Properties";
+ document.getElementById("subheading").textContent="Explore our property listings.";
+ render(listings);
+}
+function showSaved(){
+ savedOnly=true;
+ document.getElementById("heading").textContent="Saved Properties";
+ document.getElementById("subheading").textContent="Your favourite properties.";
+ render(listings.filter(p=>saved.includes(p.id)));
+}
+function toggleSave(id){
+ saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];
+ persist();
+ if(savedOnly)showSaved();
+ else render(current.map(p=>listings.find(x=>x.id===p.id)).filter(Boolean));
+}
+function details(id){
+ const p=listings.find(x=>x.id===id);
+ document.getElementById("detailContent").innerHTML=`
+ <button class="close" onclick="closeModal('detailModal')">✕</button>
+ <img class="modalimg" src="${safe(p.image)}" onerror="this.style.display='none'">
+ <h2>${safe(p.title)}</h2>
+ <p class="location">📍 ${safe(p.city)}, India</p>
+ <h2 style="color:var(--green)">${money(p.price)} ${p.purpose==="Rent"?"/ month":""}</h2>
+ <p style="margin:15px 0">Property type: ${safe(p.type)}</p>
+ <p style="margin:15px 0">Bedrooms: ${p.beds}</p>
+ <p style="color:var(--muted);font-size:13px;margin-bottom:15px">
+ This is a sample demonstration listing. Availability and ownership have not been verified.
+ </p>
+ <button class="primary" style="width:100%" onclick="toggleSave(${p.id});closeModal('detailModal')">♡ Save Property</button>`;
+ document.getElementById("detailModal").classList.add("show");
+}
+function openAdd(){
+ document.getElementById("addModal").classList.add("show");
+}
+function closeModal(id){
+ document.getElementById(id).classList.remove("show");
+}
+document.getElementById("addForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const p={
+  id:Date.now(),
+  title:document.getElementById("newTitle").value.trim(),
+  city:document.getElementById("newCity").value.trim(),
+  price:Number(document.getElementById("newPrice").value),
+  type:document.getElementById("newType").value,
+  purpose:document.getElementById("newPurpose").value,
+  beds:Number(document.getElementById("newBeds").value),
+  image:document.getElementById("newImage").value.trim()||images[0]
+ };
+ listings.unshift(p);
+ persist();
+ this.reset();
+ closeModal("addModal");
+ showAll();
+ alert("Property successfully added!");
+});
+document.querySelectorAll(".modal").forEach(m=>{
+ m.addEventListener("click",e=>{
+  if(e.target===m)m.classList.remove("show");
+ });
+});
+showAll();
+</script>
+</body>
+</html>
